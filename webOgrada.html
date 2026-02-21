@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<style>
+body { font-family: Arial; text-align:center; background:#eaeaea; }
+.container { max-width:500px; margin:auto; background:#fff; padding:20px; border-radius:10px; box-shadow:0 0 10px rgba(0,0,0,0.1);} 
+button { padding:15px; margin:10px; font-size:18px; width:100%; border:none; border-radius:5px; }
+.open { background:#4CAF50; color:white; }
+.close { background:#f44336; color:white; }
+.stop { background:#ff9800; color:white; }
+.status { font-size:22px; margin:15px 0; }
+</style>
+</head>
+<body>
+<div class='container'>
+<h2>Upravljanje Ogradom</h2>
+<div class='status' id='status'>Povezivanje...</div>
+<button class='open' onclick="sendCmd('open')">Otvori</button>
+<button class='close' onclick="sendCmd('close')">Zatvori</button>
+<button class='stop' onclick="sendCmd('stop')">STOP</button>
+</div>
+
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script>
+const client = mqtt.connect("wss://58b7e2eefd3e4ab1af2d69737d40b13c.s1.eu.hivemq.cloud:8884/mqtt", {
+  username: "mposavec",
+  password: "Mposavec991"
+});
+
+client.on("connect", function() {
+  document.getElementById("status").innerHTML = "Povezano!";
+  client.subscribe("ograda/status");
+});
+
+client.on("message", function(topic, message){
+  document.getElementById("status").innerHTML = "Status: " + message.toString();
+});
+
+function sendCmd(cmd){
+  client.publish("ograda/cmd", cmd);
+}
+</script>
+</body>
+</html>
